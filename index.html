@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Christmas & New Year Crossword</title>
+<meta name="claude:search" content="A Korean vocabulary crossword game with 19 Christmas and New Year words. Players pick Basic (English or Korean clues, 5 reveals) or Advanced (Korean clues only, 3 reveals), then type Hangul syllables straight into the grid. Finishing gives a certificate image with the player's name to download. Each solved word lights a bulb on a tree while a snowy night scene turns into a New Year sunrise. Also called a crossword puzzle, word puzzle, or Hangul crossword.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light;--p:0;--snow:#f6fafa;--ink:#17262b;--soft:#4c6067;--red:#b5202c;--deep:#8e1521;--pine:#0f5a42;--gold:#ffd24d;--line:#cfdcdd}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--snow);color:var(--ink);font:16px/1.5 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip;word-break:keep-all;overflow-wrap:break-word}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid #1c6fb0;outline-offset:2px}
+[hidden]{display:none!important}
+
+header{position:relative;height:clamp(230px,25vw,310px);overflow:hidden;color:#fff;background:var(--snow)}
+@media(max-width:560px){header{height:285px}}
+header svg{position:absolute;inset:0;width:100%;height:calc(100% + 1px)}
+.dawn,.night,.lamp{transition:opacity 1.2s}
+.dawn{opacity:var(--p)}
+.night{opacity:calc(1 - var(--p))}
+.sun{transform:translateY(calc((1 - var(--p))*170px));transition:transform 1.4s cubic-bezier(.3,.7,.3,1)}
+.bulb{fill:#2b6b58;transition:fill .4s}
+.bulb.on{fill:var(--c)}
+.flake{animation:fall 11s linear infinite}
+@keyframes fall{from{transform:translateY(-20px)}to{transform:translateY(320px)}}
+.fire{opacity:0;transform-box:fill-box;transform-origin:center}
+.done .fire{animation:burst 2.4s ease-out infinite}
+@keyframes burst{0%{opacity:0;transform:scale(.1)}25%{opacity:1}100%{opacity:0;transform:scale(1.15)}}
+.head{position:relative;max-width:1240px;margin:auto;padding:20px max(16px,3vw)}
+h1{margin:0;font:400 clamp(32px,4.6vw,50px)/1.05 "Do Hyeon","IBM Plex Sans KR",sans-serif;text-wrap:balance}
+.head p{margin:8px 0 0;max-width:44ch;font-size:17px;font-weight:500;text-shadow:0 1px 6px #0d2b3a99}
+
+main{max-width:1240px;margin:auto;padding:0 max(16px,3vw) 48px;display:grid;gap:24px}
+@media(min-width:1000px){main{grid-template-columns:minmax(0,1.18fr) minmax(0,1fr);gap:36px}}
+.level{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0 10px}
+.level button{min-height:64px;padding:9px 14px;border:2px solid var(--pine);border-radius:10px;background:#fff;color:var(--pine);text-align:left;line-height:1.3}
+.level button:hover{background:#e3f1ea}
+.level b{display:block;font:400 23px/1.15 "Do Hyeon","IBM Plex Sans KR",sans-serif}
+.level span{font-size:14px;font-weight:500}
+.level [aria-pressed=true],.level [aria-pressed=true]:hover{background:var(--pine);color:#fff}
+.now{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;align-items:center;gap:8px;min-height:84px;padding:4px 0 10px}
+.now button{width:44px;height:44px;border:0;border-radius:50%;background:var(--ink);color:#fff;font-size:22px;line-height:1}
+.now p{margin:0;text-align:center;font-size:19px;line-height:1.4;font-weight:600;text-wrap:balance}
+.now small{display:block;font-size:14px;font-weight:500;color:var(--soft)}
+
+.board{position:relative;container-type:inline-size;border-radius:14px;padding:clamp(6px,1.4vw,14px);background:repeating-linear-gradient(45deg,var(--red) 0 22px,#ab1c28 22px 44px);box-shadow:0 10px 0 -2px var(--deep),0 22px 30px -14px #17262b66}
+.grid{position:relative;display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:2px}
+.c{position:relative;aspect-ratio:1;display:grid;place-items:center;background:#fff;border-radius:3px;cursor:pointer;font-weight:600;font-size:4.3cqw;line-height:1;user-select:none;-webkit-user-select:none}
+.c i{position:absolute;left:6%;top:5%;font:600 max(8px,1.9cqw)/1 "IBM Plex Sans KR",sans-serif;color:var(--soft)}
+.c b{font-weight:600;padding:20% 0 0 8%}
+.c.w{background:#fff0bd}
+.c.a{background:var(--gold);box-shadow:inset 0 0 0 3px var(--ink)}
+.c.ok{background:#d9efe4;color:#0b4a36}
+.c.ok.w{background:#b5e0cb}
+.c.pop{animation:pop .45s ease-out}
+@keyframes pop{40%{transform:scale(1.16)}}
+.grid input{position:absolute;width:7.6%;height:9%;border:0;padding:0;margin:0;opacity:0;font-size:16px;pointer-events:none;z-index:2}
+.man{grid-area:7/1/11/4;align-self:end;width:100%;height:100%;overflow:visible}
+.man.hop{animation:hop .6s ease-out}
+@keyframes hop{35%{transform:translateY(-9%) rotate(-3deg)}70%{transform:none}}
+
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-top:26px;align-items:center}
+.tools button,.again{min-height:44px;padding:8px 15px;border:2px solid var(--ink);border-radius:8px;background:#fff;font-weight:600;font-size:15px}
+.tools button:hover,.again:hover{background:#e6eff0}
+.tools button[disabled],.tools button[disabled]:hover{background:#e3eaeb;border-color:#9fb0b4;color:#5d6f75;cursor:default}
+.seg{display:flex}
+.seg button:first-child{border-radius:8px 0 0 8px;border-right:0}
+.seg button:last-child{border-radius:0 8px 8px 0}
+.tools [aria-pressed=true],.tools [aria-pressed=true]:hover{background:var(--ink);color:#fff}
+.stat{margin:12px 0 0;font-size:15px;color:var(--soft);display:flex;flex-wrap:wrap;gap:4px 18px;min-height:24px}
+.stat b{color:var(--ink);font-variant-numeric:tabular-nums}
+#msg{color:var(--deep);font-weight:600}
+
+.clues{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 22px;align-content:start;padding-top:14px}
+@media(max-width:560px){.clues{grid-template-columns:minmax(0,1fr)}}
+h2{margin:0 0 6px;font:400 26px/1.1 "Do Hyeon","IBM Plex Sans KR",sans-serif;color:var(--red)}
+ol{list-style:none;margin:0;padding:0}
+li+li{border-top:1px solid var(--line)}
+li button{display:grid;grid-template-columns:26px minmax(0,1fr);width:100%;min-height:44px;padding:9px 6px;border:0;background:none;text-align:left;line-height:1.42;border-radius:6px}
+li button:hover{background:#e6eff0}
+li button.on{background:#fff0bd}
+li strong{color:var(--red)}
+li small{font-size:14px;color:var(--soft);white-space:nowrap}
+li em{display:block;font-style:normal;font-weight:700;color:var(--pine)}
+li em span{font-weight:500}
+.how{grid-column:1/-1;margin:10px 0 0;padding-top:12px;border-top:2px solid var(--ink);font-size:15px;color:var(--soft)}
+.fin{margin:18px 0 6px;padding:16px 18px;border-radius:12px;background:var(--pine);color:#fff}
+.fin>div:first-child{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between}
+.fin form{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0 0;padding-top:14px;border-top:1px solid #ffffff55}
+.fin label{flex:1 0 100%;font-weight:600}
+.fin form input{flex:1 1 200px;min-height:44px;padding:8px 12px;border:0;border-radius:8px;background:#fff;color:var(--ink);font:inherit}
+.fin input:focus-visible,.fin button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.fin img{display:block;width:100%;height:auto;margin:14px 0 12px;border-radius:6px}
+.fin p{margin:0;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;font-size:15px}
+.fin b{display:block;font:400 30px/1.1 "Do Hyeon",sans-serif}
+.fin .again{border-color:#fff;color:var(--ink)}
+.name{display:none}
+@media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}.done .fire{opacity:1}.flake{display:none}}
+@media print{
+ @page{margin:12mm}
+ header svg,.head p,.level,.now,.tools,.stat,.how,.fin,.man,.grid input{display:none!important}
+ body{background:#fff;font-size:10.5pt}
+ header{height:auto;background:none;color:#000}.head{padding:0}h1{font-size:24pt}
+ .name{display:block;margin:6pt 0 10pt}
+ main{display:block;padding:0}
+ .board{background:none;box-shadow:none;padding:0;width:122mm;margin:auto}
+ .grid{gap:0}.c,.c.w,.c.a,.c.ok,.c.ok.w{background:#fff;color:#000;border-radius:0;box-shadow:none;outline:1px solid #000}
+ body:not(.done) .c b,body:not(.done) li em{display:none}
+ .c i{color:#000}.clues{grid-template-columns:1fr 1fr;padding-top:5mm;gap:0 8mm}
+ li button{min-height:0;padding:2.5pt 0;background:none!important}li{break-inside:avoid}h2,li strong{color:#000}
+}
+</style>
+</head>
+<body>
+<header>
+<svg viewBox="0 0 1200 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+<defs>
+<linearGradient id="sky1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0e2f3e"/><stop offset="1" stop-color="#3f7f88"/></linearGradient>
+<linearGradient id="sky2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1f5b7c"/><stop offset=".42" stop-color="#4b83a0"/><stop offset=".72" stop-color="#f08f6d"/><stop offset="1" stop-color="#ffd38c"/></linearGradient>
+</defs>
+<rect width="1200" height="300" fill="url(#sky1)"/>
+<rect class="dawn" width="1200" height="300" fill="url(#sky2)"/>
+<g class="night" id="stars" fill="#fff"></g>
+<g class="night"><circle cx="905" cy="62" r="27" fill="#fdf6da"/><circle cx="916" cy="54" r="24" fill="#184152"/></g>
+<g class="sun"><circle cx="655" cy="158" r="76" fill="#ff9a5a" opacity=".45"/><circle cx="655" cy="158" r="54" fill="#f2452f"/></g>
+<g id="fires" fill="none" stroke-width="4" stroke-linecap="round"></g>
+<path d="M0 236Q120 158 250 206T470 190T700 214T930 178T1200 214V300H0Z" fill="#8fb9c0"/>
+<path d="M250 206Q330 168 470 190Q390 194 330 226ZM930 178Q1050 178 1200 214V236Q1060 196 930 178Z" fill="#b9d6d9"/>
+<g id="pines"></g>
+<path d="M0 262Q170 214 370 246T760 244T1200 236V300H0Z" fill="#d7e8ea"/>
+<g><!-- hanok -->
+<path d="M396 268V222H560V268Z" fill="#f3e6cf"/><path d="M396 222H560V230H396Z" fill="#7a3c22"/>
+<path d="M404 268V222M440 268V222M478 268V222M516 268V222M552 268V222" stroke="#7a3c22" stroke-width="6"/>
+<path d="M445 234H473V262H445ZM483 234H511V262H483Z" fill="#ffd98a"/><path d="M459 234V262M445 248H473M497 234V262M483 248H511" stroke="#7a3c22" stroke-width="2"/>
+<path d="M366 218Q400 212 418 180Q478 188 538 180Q556 212 590 218Q572 228 560 226Q478 214 396 226Q384 228 366 218Z" fill="#2d434c"/>
+<path d="M380 212Q408 204 420 176Q478 184 536 176Q548 204 576 212Q540 202 478 201Q416 202 380 212Z" fill="#fff"/>
+<path d="M388 268H568V276H388Z" fill="#8a9a9d"/></g>
+<g transform="translate(790 0)"><!-- tree -->
+<path d="M-9 250H9V280H-9Z" fill="#6b3a22"/>
+<path d="M0 100Q18 134 42 150Q30 154 22 152Q40 186 64 200Q48 206 36 203Q56 236 84 252Q0 274-84 252Q-56 236-36 203Q-48 206-64 200Q-40 186-22 152Q-30 154-42 150Q-18 134 0 100Z" fill="#0f5a42"/>
+<path d="M0 100Q18 134 42 150Q30 154 22 152Q40 186 64 200Q48 206 36 203Q56 236 84 252Q48 262 14 263Q34 190 0 100Z" fill="#0a4432"/>
+<path d="M0 84L5 96L18 97L8 105L11 118L0 111L-11 118L-8 105L-18 97L-5 96Z" fill="#ffd24d"/>
+<g id="bulbs"></g></g>
+<path d="M0 282Q200 262 420 276T820 272T1200 270V300H0Z" fill="#f6fafa"/>
+<g id="snow" fill="#fff" opacity=".7"></g>
+</svg>
+<div class="head"><h1>Christmas & New Year Crossword</h1><p id="goal">Every word you solve lights a bulb. Solve all 19 to bring up the first sunrise of the year.</p><div class="name">Name ______________________________ &nbsp; Date ____________</div></div>
+</header>
+<main>
+<section aria-label="Puzzle">
+<div class="fin" id="fin" hidden><div><div><b>새해 복 많이 받으세요!</b><span id="score"></span></div><button class="again" id="again">Play again</button></div>
+<form id="cform"><label for="sname">Your name, for your certificate</label><input id="sname" type="text" maxlength="40" autocomplete="off" spellcheck="false"><button class="again" id="mk">Make certificate</button></form>
+<div id="cert" hidden><img id="cimg" alt=""><p><button class="again" id="dl" type="button">Download certificate</button><span id="cmsg" role="status"></span></p></div></div>
+<div class="level" role="group" aria-label="Level"><button id="lo"><b>Basic 하급</b><span>English or Korean clues, 5 reveals</span></button><button id="hi"><b>Advanced 상급</b><span>Korean clues only, 3 reveals</span></button></div>
+<div class="now"><button id="prev" aria-label="Previous clue">‹</button><p id="now" aria-live="polite"></p><button id="next" aria-label="Next clue">›</button></div>
+<div class="board"><div class="grid" id="grid">
+<input id="in0" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" lang="ko"><input id="in1" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" lang="ko" tabindex="-1">
+<svg class="man" id="man" viewBox="0 0 120 160" aria-hidden="true">
+<ellipse cx="60" cy="152" rx="46" ry="7" fill="#6d0f19"/>
+<path d="M26 92L6 74M8 86L6 74L16 70M94 92L113 72M113 84V72L103 70" stroke="#5a2d18" stroke-width="4" stroke-linecap="round" fill="none"/>
+<circle cx="60" cy="114" r="39" fill="#fff"/><path d="M84 83A39 39 0 0 1 44 150A42 42 0 0 0 84 83Z" fill="#cfe2e6"/>
+<circle cx="60" cy="62" r="26" fill="#fff"/><path d="M76 42A26 26 0 0 1 50 86A30 30 0 0 0 76 42Z" fill="#cfe2e6"/>
+<path d="M36 78Q60 94 84 78L86 88Q60 104 34 88Z" fill="#0f5a42"/><path d="M72 90L86 88L90 116L76 118Z" fill="#0f5a42"/>
+<circle cx="51" cy="59" r="3.4" fill="#17262b"/><circle cx="69" cy="59" r="3.4" fill="#17262b"/><path d="M59 64L80 69L59 71Z" fill="#f0792b"/><path d="M50 74Q57 80 65 77" stroke="#17262b" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+<circle cx="60" cy="114" r="3.6" fill="#17262b"/><circle cx="60" cy="129" r="3.6" fill="#17262b"/>
+<path d="M46 40L49 12H71L74 40Z" fill="#1b2529"/><ellipse cx="60" cy="41" rx="45" ry="7.5" fill="#1b2529"/><path d="M46.500 36Q60 41 73.500 36" stroke="#b5202c" stroke-width="3.500" fill="none"/>
+<path d="M36 44Q38 74 58 88M84 44Q82 74 62 88" stroke="#1b2529" stroke-width="1.6" fill="none"/>
+</svg>
+</div></div>
+<div class="tools">
+<div class="seg" id="langs" role="group" aria-label="Clue language"><button id="en">English clues</button><button id="ko">한국어 clues</button></div>
+<button id="reveal">Reveal a syllable</button><button id="reset">Start over</button><button id="print" hidden>Print worksheet</button>
+</div>
+<div class="stat"><span>Solved <b id="n">0</b> of 19</span><span>Time <b id="time">0:00</b></span><span>Reveals left <b id="h">5</b></span><span id="msg" role="status"></span></div>
+</section>
+<section class="clues" aria-label="Clues">
+<div><h2>Across</h2><ol id="A"></ol></div><div><h2>Down</h2><ol id="D"></ol></div>
+<p class="how">Click a square or a clue, then type in Korean. Leave out the spaces. A correct word turns green. Press Enter for the next clue, and click a crossing square twice to change direction.</p>
+</section>
+</main>
+<script>
+{
+// w: answer as written in the grid, r/c: first square, d: 0 across / 1 down, f: normal spacing, m: meaning
+const W=[
+{w:'한복',r:0,c:5,d:0,m:'traditional Korean clothes',ko:'명절에 입는 예쁜 전통 옷이에요.',en:'Traditional Korean clothes for holidays and special days'},
+{w:'떡국',r:1,c:4,d:0,m:'rice cake soup',ko:'1월 1일 아침에 먹어요. 한 그릇 먹으면 한 살 더 먹어요!',en:'New Year’s soup. Finish a bowl and you turn a year older!'},
+{w:'해돋이',r:2,c:9,d:0,m:'sunrise',ko:'1월 1일 아침 일찍 바다나 산에 가서 이걸 봐요. 하늘이 빨개져요.',en:'Early on January 1, people go to the beach or a mountain to watch this'},
+{w:'아이스링크',r:3,c:3,d:0,m:'ice rink',ko:'바닥이 얼음이에요. 여기에서 하키도 할 수 있어요.',en:'The floor here is ice. You can play hockey on it'},
+{w:'트리',r:3,c:11,d:0,m:'Christmas tree',ko:'12월에 집 안에 세우고 별과 전구로 꾸며요.',en:'You decorate it with lights and put a star on top'},
+{w:'눈송이',r:4,c:1,d:0,m:'snowflake',ko:'하늘에서 내리는 눈 하나하나를 뭐라고 하나요?',en:'What do you call each single piece of falling snow?'},
+{w:'선물',r:5,c:0,d:0,m:'gift, present',ko:'예쁜 종이로 싸요. 생일에도 받고 12월 25일에도 받아요.',en:'It’s wrapped up, and you can’t wait to open it'},
+{w:'스케이트',r:5,c:7,d:0,m:'skates, skating',ko:'발에 신고 얼음 위에서 타요. 김연아 선수가 잘 타요.',en:'You wear these on the ice at Rockefeller Center'},
+{w:'산타클로스',r:7,c:3,d:0,m:'Santa Claus',ko:'빨간 옷, 하얀 수염, 큰 가방! 12월 24일 밤에 아주 바빠요.',en:'Red suit, white beard, and a very busy December 24'},
+{w:'세뱃돈',r:8,c:9,d:0,m:'New Year’s bow money',ko:'1월에 할아버지, 할머니께 절을 하고 받아요. 받으면 기분이 좋아요!',en:'What you get after a deep New Year’s bow to your grandparents'},
+{w:'한국',r:0,c:5,d:1,m:'Korea',ko:'서울, 부산, 제주도가 있는 나라예요.',en:'The country with Seoul, Busan, and Jeju Island'},
+{w:'메리크리스마스',f:'메리 크리스마스',r:1,c:7,d:1,m:'Merry Christmas',ko:'12월 25일에 이렇게 인사해요.',en:'What you say to everyone on December 25'},
+{w:'새해복많이받으세요',f:'새해 복 많이 받으세요',r:1,c:9,d:1,m:'Happy New Year',ko:'1월 1일에 어른들께 이렇게 인사해요.',en:'What you say to everyone on January 1'},
+{w:'떡볶이',r:1,c:4,d:1,m:'spicy rice cakes',ko:'빨갛고 매운 간식이에요. 추운 날 길에서 먹으면 더 맛있어요.',en:'Spicy red street food that warms you up on a cold day'},
+{w:'데이트',r:1,c:11,d:1,m:'date',ko:'커플이 만나서 영화도 보고 저녁도 먹어요. 12월 25일에 많이 해요.',en:'In Seoul, many couples go on one of these on December 25'},
+{w:'아이',r:3,c:3,d:1,m:'child',ko:'어른의 반대말이에요.',en:'The opposite of an adult'},
+{w:'스키',r:3,c:5,d:1,m:'skiing, skis',ko:'눈이 많이 온 산에서 타고 내려와요. 긴 막대기도 두 개 필요해요.',en:'A fast way down a snowy mountain, with two poles'},
+{w:'리본',r:3,c:12,d:1,m:'ribbon, bow',ko:'상자를 종이로 싼 다음에 이걸로 예쁘게 묶어요.',en:'The last step of wrapping: tie this around the box'},
+{w:'눈물',r:4,c:1,d:1,m:'tears',ko:'슬픈 영화를 보면 눈에서 나와요.',en:'These run down your face during a sad movie'}
+];
+const $=i=>document.getElementById(i),K=(r,c)=>r+'-'+c,grid=$('grid'),cells={};
+W.forEach((e,i)=>{e.i=i;e.k=[...e.w].map((ch,j)=>{const r=e.r+(e.d?j:0),c=e.c+(e.d?0:j),k=K(r,c);(cells[k]??={r,c,ch,in:[]}).in.push(i);return k})});
+let num=0;
+for(const k of Object.keys(cells).sort((a,b)=>cells[a].r-cells[b].r||cells[a].c-cells[b].c)){
+  const st=W.filter(e=>e.k[0]===k);if(st.length){num++;st.forEach(e=>e.n=num);cells[k].n=num}
+  const el=document.createElement('div');el.className='c';el.dataset.k=k;el.style.gridArea=(cells[k].r+1)+'/'+(cells[k].c+1);el.innerHTML=(cells[k].n?'<i>'+cells[k].n+'</i>':'')+'<b></b>';grid.append(el);cells[k].el=el;
+}
+const order=[...W].sort((a,b)=>a.d-b.d||a.n-b.n);
+
+// scene details
+$('stars').innerHTML=Array.from({length:46},(_,i)=>`<circle cx="${(i*263+40)%1200}" cy="${(i*97+13)%170}" r="${1+i%3*.6}"/>`).join('');
+$('snow').innerHTML=Array.from({length:26},(_,i)=>`<circle class="flake" style="animation-delay:-${(i*1.7)%11}s;animation-duration:${9+i%5*2}s" cx="${(i*331+25)%1200}" cy="0" r="${2+i%3}"/>`).join('');
+$('pines').innerHTML=[[120,1],[168,.8],[262,.9],[330,.62],[618,.6],[690,.75],[900,.95],[952,.7],[1050,1],[1110,.8]].map(([x,s])=>`<g transform="translate(${x} 262) scale(${s})"><path d="M0-86L30-34H18L40 6H-40L-18-34H-30Z" fill="#2f7a68"/><path d="M0-86L30-34H18L40 6H4Z" fill="#25675a"/><path d="M0-86L13-63Q0-56-13-63Z" fill="#fff"/></g>`).join('');
+const col=['#ff5a4d','#ffd24d','#7fd4ff','#fff','#ff9fc0'];
+$('bulbs').innerHTML=[[0,132],[-14,146],[16,148],[-26,170],[-6,166],[14,172],[30,178],[-44,196],[-24,192],[0,196],[24,200],[46,197],[-60,242],[-40,228],[-18,226],[4,232],[26,228],[46,234],[64,246]].map(([x,y],i)=>`<circle class="bulb" style="--c:${col[i%5]}" cx="${x}" cy="${y}" r="5"/>`).join('');
+$('fires').innerHTML=[[330,70,38],[520,52,30],[1010,80,40],[820,48,26],[170,62,28]].map(([x,y,r],i)=>`<g class="fire" style="animation-delay:${i*.45}s" stroke="${col[i]}">${Array.from({length:12},(_,j)=>{const a=j*Math.PI/6;return`<path d="M${x+Math.cos(a)*r*.45} ${y+Math.sin(a)*r*.45}L${x+Math.cos(a)*r} ${y+Math.sin(a)*r}"/>`}).join('')}</g>`).join('');
+
+// state
+const KEY='xmas-newyear-crossword-1';
+const LV={lo:{name:'Basic',max:5,lang:'en'},hi:{name:'Advanced',max:3,lang:'ko'}}; // reveals allowed and first clue language
+const fresh=v=>({l:{},hints:0,sec:0,lang:LV[v].lang}),left=()=>Math.max(0,LV[G.lv].max-S.hints);
+let G={name:'',lv:'lo',lo:fresh('lo'),hi:fresh('hi')},S=G.lo,cur=order[0],pos=0,solved=new Set(),ins=[$('in0'),$('in1')],act=0,armed=0,composing=false;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(G))}catch{}};
+const locked=k=>cells[k].in.some(i=>solved.has(i));
+const label=e=>e.n+' '+(e.d?'Down':'Across');
+const size=e=>e.w.length+' syllables'+(e.f?', no spaces':'');
+const say=t=>{$('msg').textContent=t};
+
+function lists(){
+  for(const d of[0,1])$('AD'[d]).innerHTML=order.filter(e=>e.d===d).map(e=>`<li><button data-i="${e.i}"><strong>${e.n}</strong><span>${solved.has(e.i)?`<em>${e.f||e.w} <span>${e.m}</span></em>`:''}${e[S.lang]} <small>(${size(e)})</small></span></button></li>`).join('');
+  $('ko').setAttribute('aria-pressed',S.lang==='ko');$('en').setAttribute('aria-pressed',S.lang==='en');
+  for(const v in LV)$(v).setAttribute('aria-pressed',G.lv===v);$('langs').hidden=G.lv==='hi';
+}
+function paint(){
+  for(const k in cells){const c=cells[k],q=c.el.classList;c.el.lastChild.textContent=S.l[k]||'';q.toggle('w',cur.k.includes(k));q.toggle('a',cur.k[pos]===k);q.toggle('ok',locked(k))}
+  document.querySelectorAll('li button').forEach(b=>b.classList.toggle('on',+b.dataset.i===cur.i));
+  const s=solved.has(cur.i);
+  $('now').innerHTML=`<small>${label(cur)}, ${size(cur)}</small>${s?(cur.f||cur.w)+' = '+cur.m:cur[S.lang]}`;
+  ins.forEach(x=>x.setAttribute('aria-label',label(cur)+', '+size(cur)+'. '+cur[S.lang]));
+  $('n').textContent=solved.size;$('h').textContent=left();$('reveal').disabled=!left();clock();
+}
+function clock(){$('time').textContent=Math.floor(S.sec/60)+':'+String(S.sec%60).padStart(2,'0')}
+// find newly completed words, lock them, light bulbs
+function judge(quiet){
+  const fresh=W.filter(e=>!solved.has(e.i)&&e.k.every((k,j)=>S.l[k]===[...e.w][j]));
+  fresh.forEach(e=>solved.add(e.i));
+  if(!fresh.length&&!quiet)return;
+  document.documentElement.style.setProperty('--p',(solved.size/W.length).toFixed(3));
+  document.querySelectorAll('.bulb').forEach((b,i)=>b.classList.toggle('on',i<solved.size));
+  const done=solved.size===W.length;document.body.classList.toggle('done',done);$('fin').hidden=!done;$('cert').hidden=true;if(done&&!S.at)S.at=Date.now();
+  if(done){$('score').textContent=`All 19 words on ${LV[G.lv].name} in ${$('time').textContent}`+(S.hints?`, with ${S.hints} revealed`:', with no reveals');$('goal').textContent='The sun is up. Happy New Year!'}
+  else $('goal').textContent='Every word you solve lights a bulb. Solve all 19 to bring up the first sunrise of the year.';
+  lists();
+  if(!quiet){
+    fresh.forEach(e=>e.k.forEach(k=>{const c=cells[k].el;c.classList.remove('pop');void c.offsetWidth;c.classList.add('pop')}));
+    const m=$('man').classList;m.remove('hop');void $('man').getBoundingClientRect();m.add('hop');
+    say(fresh.map(e=>(e.f||e.w)+' = '+e.m).join(' / '));
+    if(done)setTimeout(()=>{if(solved.size<W.length)return;ins.forEach(x=>x.blur());scrollTo({top:0,behavior:'smooth'})},700);
+  }
+}
+// The hidden input holds everything typed since the last move, and the squares mirror it.
+// That lets the Korean IME move a final consonant to the next syllable by itself.
+function aim(e,p,focus=true){
+  cur=e;pos=Math.max(0,Math.min(p,e.w.length-1));act^=1;composing=false;
+  const x=ins[act],c=cells[e.k[pos]];x.value='';const pre=e.k.slice(0,pos).map(k=>S.l[k]||' ').join('');x.at={e,p:pos,put:[],pre:pre.includes(' ')?'':pre};x.tabIndex=0;ins[act^1].tabIndex=-1;
+  x.style.left=c.c/13*100+'%';x.style.top=c.r/10*100+'%';
+  if(focus)x.focus({preventScroll:true});paint();
+}
+const firstOpen=e=>{const j=e.k.findIndex(k=>!S.l[k]);return j<0?0:j};
+function typed(x){
+  const a=x.at;if(!a)return;
+  let v=x.value.replace(/\s/g,'');
+  if(/[A-Za-z]/.test(v)){say('Switch your keyboard to Korean (한글) to type.');v=v.replace(/[A-Za-z]/g,'');if(!composing)x.value=v}
+  const ch=[...v],q=a.pre;
+  // Squares before the cursor are already filled: if the player types the whole word anyway, line it up from the first square.
+  const whole=q&&ch.length&&(v.startsWith(q)||q.startsWith(v)||composing&&ch.length>1&&ch.length<=q.length&&q.startsWith(ch.slice(0,-1).join('')));
+  const st=whole?0:a.p,room=a.e.w.length-st,n=Math.min(ch.length,room),put=[];
+  for(let j=whole?a.p:0;j<n;j++){const k=a.e.k[st+j];if(!locked(k)){S.l[k]=ch[j];put.push(k)}}
+  a.put.forEach(k=>{if(!put.includes(k)&&!locked(k))delete S.l[k]});a.put=put;
+  if(!composing&&ch.length>room)x.value=ch.slice(0,room).join('');
+  if(a.e===cur)pos=n?Math.min(st+(composing?n-1:n),a.e.w.length-1):a.p;
+  if(n&&!tick)start();
+  judge();paint();save();
+}
+ins.forEach(x=>{
+  x.addEventListener('compositionstart',()=>{composing=true});
+  x.addEventListener('compositionend',()=>{composing=false;typed(x)});
+  x.addEventListener('input',()=>typed(x));
+  x.addEventListener('keydown',key);
+});
+const NAV={Enter:1,ArrowLeft:1,ArrowRight:1,ArrowUp:1,ArrowDown:1};let last={};
+function key(e){
+  if(e.metaKey||e.ctrlKey||e.altKey)return;
+  const comp=e.isComposing||e.keyCode===229,k=NAV[e.key]?e.key:e.code,x=e.target;
+  if(e.key==='Backspace'&&!comp&&!x.value){e.preventDefault();const k0=cur.k[pos];
+    if(S.l[k0]&&!locked(k0))delete S.l[k0],aim(cur,pos);else if(pos){const k1=cur.k[pos-1];if(!locked(k1))delete S.l[k1];aim(cur,pos-1)}save();return}
+  if(!NAV[k])return;
+  e.preventDefault();const t=performance.now(),sh=e.shiftKey;
+  if(!comp&&last.c&&last.k===k&&t-last.t<90){last={};return} // some browsers send the key twice while composing
+  last={k,t,c:comp};
+  comp?setTimeout(()=>go(k,sh),25):go(k,sh);
+}
+function go(k,back){
+  if(k==='Enter')return step(back?-1:1);
+  const c=cells[cur.k[pos]],dr={ArrowUp:-1,ArrowDown:1}[k]||0,dc={ArrowLeft:-1,ArrowRight:1}[k]||0,d=dr?1:0,to=K(c.r+dr,c.c+dc);
+  if(!cells[to])return;
+  const e=W.find(e=>e.d===d&&e.k.includes(to)&&e.k.includes(cur.k[pos]));if(e)aim(e,e.k.indexOf(to));
+}
+function step(n){
+  let i=order.indexOf(cur);const all=solved.size===W.length;
+  do i=(i+n+order.length)%order.length;while(!all&&solved.has(order[i].i)&&order[i]!==cur);
+  aim(order[i],firstOpen(order[i]));
+}
+grid.addEventListener('click',ev=>{
+  const el=ev.target.closest('.c');if(!el)return;const k=el.dataset.k,opts=cells[k].in.map(i=>W[i]);
+  let e=opts.includes(cur)?cur:opts.find(o=>o.k[0]===k)||opts[0];
+  if(opts.includes(cur)&&cur.k[pos]===k&&opts.length>1)e=opts.find(o=>o!==cur);
+  aim(e,e.k.indexOf(k));
+});
+document.querySelector('.clues').addEventListener('click',ev=>{
+  const b=ev.target.closest('[data-i]');if(!b)return;const e=W[b.dataset.i];aim(e,firstOpen(e));
+  const r=document.querySelector('.now').getBoundingClientRect();if(r.top<0||r.top>innerHeight*.6)document.querySelector('.now').scrollIntoView({block:'start',behavior:'smooth'});
+});
+$('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);
+for(const l of['ko','en'])$(l).onclick=()=>{S.lang=l;lists();paint();save()};
+$('reveal').onclick=()=>{
+  if(!left())return;
+  if(solved.has(cur.i))return say('This one is already solved. Choose another clue first.');
+  const ok=j=>S.l[cur.k[j]]===[...cur.w][j];let j=ok(pos)?cur.k.findIndex((k,i)=>!ok(i)):pos;
+  S.l[cur.k[j]]=[...cur.w][j];S.hints++;if(!tick)start();say(left()?'':'That was your last reveal.');judge();aim(cur,j+1);save();
+};
+function wipe(){
+  S.l={};S.hints=0;S.sec=0;S.at=0;solved.clear();stop();for(const k in cells)cells[k].el.classList.remove('pop');
+  judge(true);say('');aim(order[0],0);save();
+}
+$('reset').onclick=()=>{
+  if(armed){armed=0;$('reset').textContent='Start over';wipe()}
+  else{armed=1;$('reset').textContent='Erase everything?';setTimeout(()=>{armed=0;$('reset').textContent='Start over'},4000)}
+};
+$('again').onclick=wipe;
+if(window.self===window.top){$('print').hidden=false;$('print').onclick=()=>print()}
+// each level keeps its own progress
+function level(v){
+  stop();G.lv=v;S=G[v];if(v==='hi')S.lang='ko';solved.clear();
+  for(const k in S.l)if(!cells[k])delete S.l[k];for(const k in cells)cells[k].el.classList.remove('pop');
+  clock();judge(true);say('');const e=order.find(e=>!solved.has(e.i))||order[0];aim(e,firstOpen(e),matchMedia('(hover:hover)').matches);
+}
+for(const v in LV)$(v).onclick=()=>{if(G.lv!==v){level(v);save()}};
+let tick=0;
+function start(){if(tick||solved.size===W.length)return;tick=setInterval(()=>{if(solved.size===W.length)return stop();if(document.hidden)return;S.sec++;clock();if(S.sec%5===0)save()},1000)}
+function stop(){clearInterval(tick);tick=0}
+
+// certificate: drawn on a canvas, shown as an image, saved as a PNG
+let png=null,host=null;const own=!window.claude?.use; // own: opened as a plain web page, where a normal download works
+if(!own)claude.use('downloads').then(d=>{host=d;offer()}).catch(()=>{});
+function offer(){
+  const can=own||host;$('dl').hidden=!can;
+  $('cmsg').textContent=can?'Then turn it in the way your teacher asks.':'Take a screenshot of this certificate, and turn it in the way your teacher asks.';
+}
+async function scene(){
+  const v=document.querySelector('header svg').cloneNode(true);v.querySelector('#snow').remove();v.setAttribute('width',1520);v.setAttribute('height',380);
+  v.insertAdjacentHTML('afterbegin','<style>.night{opacity:0}.bulb{fill:var(--c)}</style>');
+  const im=new Image();im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(new XMLSerializer().serializeToString(v));await im.decode();return im;
+}
+async function certificate(name){
+  const big='"Do Hyeon","IBM Plex Sans KR","Apple SD Gothic Neo",sans-serif',txt='"IBM Plex Sans KR","Apple SD Gothic Neo",sans-serif',max=LV[G.lv].max;
+  const facts=[['Level',LV[G.lv].name+(G.lv==='hi'?' 상급':' 하급')],['Time',$('time').textContent],['Reveals used',S.hints+' of '+max],['Date',new Date(S.at||Date.now()).toLocaleDateString('en-US',{year:'numeric',month:'short',day:'numeric'})]];
+  const wish='메리 크리스마스! 새해 복 많이 받으세요!';
+  await Promise.all([document.fonts.load('60px "Do Hyeon"','Certificate'+facts.join('')),document.fonts.load('700 60px "IBM Plex Sans KR"',name),document.fonts.load('500 36px "IBM Plex Sans KR"','solved'+wish)]).catch(()=>{});
+  const c=document.createElement('canvas');c.width=1600;c.height=1130;const x=c.getContext('2d');
+  x.fillStyle='#b5202c';x.fillRect(0,0,1600,1130);x.strokeStyle='#8e1521';x.lineWidth=24;for(let i=-1130;i<1600;i+=68){x.beginPath();x.moveTo(i,1130);x.lineTo(i+1130,0);x.stroke()}
+  x.fillStyle='#f6fafa';x.fillRect(40,40,1520,1050);x.drawImage(await scene(),40,40,1520,380);
+  x.textAlign='center';const put=(t,px,y,col,f,w='')=>{x.font=`${w} ${px}px ${f}`;x.fillStyle=col;x.fillText(t,800,y)};
+  put('Certificate of Completion',92,530,'#b5202c',big);
+  let px=88;do x.font=`700 ${px}px ${txt}`;while(x.measureText(name).width>1240&&(px-=4)>30);
+  put(name,px,652,'#17262b',txt,700);x.fillRect(320,682,960,3);
+  put('solved all 19 words in the Christmas & New Year Crossword',37,746,'#17262b',txt,500);put(wish,34,806,'#0f5a42',txt,500);
+  x.fillStyle='#0f5a42';x.fillRect(40,856,1520,234);
+  facts.forEach(([a,b],i)=>{const m=230+i*380;x.fillStyle='#cfe8dc';x.font='500 28px '+txt;x.fillText(a,m,934);x.fillStyle='#fff';x.font='52px '+big;x.fillText(b,m,1008)});
+  return new Promise((ok,no)=>c.toBlob(b=>b?ok(b):no(),'image/png'));
+}
+$('cform').onsubmit=async ev=>{
+  ev.preventDefault();const n=$('sname').value.trim();if(!n)return $('sname').focus();
+  G.name=n;save();$('mk').disabled=true;
+  try{png=await certificate(n);if(cimg.src)URL.revokeObjectURL(cimg.src);cimg.src=URL.createObjectURL(png);cimg.alt=`Certificate of completion for ${n}, ${LV[G.lv].name} level, ${$('time').textContent}`;$('cert').hidden=false;offer()}
+  catch{$('cert').hidden=true;$('score').textContent+='. The certificate could not be made here; take a screenshot instead.'}
+  $('mk').disabled=false;
+};
+const cimg=$('cimg');
+$('dl').onclick=()=>{
+  const f=`crossword-certificate-${LV[G.lv].name.toLowerCase()}-${G.name.replace(/[^\p{L}\p{N}]+/gu,'-')}.png`;
+  if(own){const a=document.createElement('a');a.href=cimg.src;a.download=f;document.body.append(a);a.click();a.remove();return}
+  host?.save({filename:f,data:png}).then(()=>{$('cmsg').textContent='Saved. Turn it in the way your teacher asks.'}).catch(e=>{$('cmsg').textContent=e?.code==='declined'?'Not saved. Press Download to try again.':'It could not be saved here. Take a screenshot instead.'});
+};
+
+function boot(d){
+  const good=o=>o&&(o.l||o.lo&&o.hi);let o=good(d)?d:null;if(!o)try{o=JSON.parse(localStorage.getItem(KEY))}catch{}
+  if(good(o))G=o.l?{...G,lo:{...G.lo,...o}}:{lv:LV[o.lv]?o.lv:'lo',lo:{...G.lo,...o.lo},hi:{...G.hi,...o.hi},name:o.name||''}; // o.l: saved before levels existed
+  $('sname').value=G.name||'';level(G.lv);
+}
+window.claude?.hot?.snapshot?.(()=>G);
+window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data);
+}
+</script>
+</body>
+</html>
